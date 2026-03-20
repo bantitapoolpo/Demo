@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Planning Tool - สำหรับบ้านคุณ</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">⚡ Calculator</div>
+            <h1>Energy Planning Tool</h1>
+            <h2>สำหรับบ้านคุณ</h2>
+            <p class="subtitle">คำนวณการใช้ไฟฟ้า และคืนกระะมบใช้พลังงานที่ช่วยลดค่าไฟของคุณ</p>
+        </header>
+
+        <!-- Device Selection Screen -->
+        <div id="deviceSelectionScreen" class="device-selection">
+            <div class="selection-card">
+               
+                <h3>เริ่มต้นการคำนวณ</h3>
+                <p class="selection-subtitle">กรุณาเลือกอุปกรณ์กรณ์ภายในบ้านของคุณ</p>
+                
+                <div class="device-options">
+                    <div class="device-row">
+                        <button class="device-tag" data-device="airConditioner" onclick="toggleDeviceTag(this)">
+                            แอร์
+                        </button>
+                        <button class="device-tag" data-device="refrigerator" onclick="toggleDeviceTag(this)">
+                            ตู้เย็น
+                        </button>
+                        <button class="device-tag" data-device="waterHeater" onclick="toggleDeviceTag(this)">
+                            เครื่องทำน้ำอุ่น
+                        </button>
+                        <button class="device-tag" data-device="evCharger" onclick="toggleDeviceTag(this)">
+                            ชาร์จรถ EV
+                        </button>
+                    </div>
+                    <div class="device-row">
+                        <button class="device-tag" data-device="washingMachine" onclick="toggleDeviceTag(this)">
+                            เครื่องซักผ้า
+                        </button>
+                        <button class="device-tag" data-device="other" onclick="toggleDeviceTag(this)">
+                            อื่นๆ
+                        </button>
+                        <button class="device-tag" data-device="waterPump" onclick="toggleDeviceTag(this)">
+                            ปั๊มน้ำ
+                        </button>
+                        <button class="device-tag" data-device="tv" onclick="toggleDeviceTag(this)">
+                            ทีวี
+                        </button>
+                    </div>
+                    <div class="device-row">
+                        <button class="device-tag" data-device="fan" onclick="toggleDeviceTag(this)">
+                            พัดลมเพดาน
+                        </button>
+                        <button class="device-tag" data-device="light" onclick="toggleDeviceTag(this)">
+                            หลอดไฟ
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn-start" onclick="startCalculation()">ถัดไป</button>
+            </div>
+
+            <div class="hero-image">
+                <img src="1914.jpg" alt="Solar Panel House">
+            </div>
+        </div>
+
+        <!-- Main Content (Hidden initially) -->
+        <div id="mainContent" class="main-content" style="display: none;">
+            <!-- Left Panel -->
+            <div class="left-panel">
+                <div class="form-header">
+                    <h3>กรุณากรอกข้อมูล</h3>
+                    <button class="btn-add-type-inline" onclick="openDeviceModal()">
+                        + เพิ่มประเภท
+                    </button>
+                </div>
+                
+                <!-- Step Indicators -->
+                <div class="steps-carousel">
+                    <div class="steps-scroll" id="stepsContainer"></div>
+                    <div class="steps-dots" id="stepsDots"></div>
+                </div>
+
+                <!-- Form Container -->
+                <div id="formContainer"></div>
+
+                <button class="btn-calculate" onclick="calculate()">คำนวณเลย</button>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <div class="panel-header">
+                    <h3>Summarize</h3>
+                    <div class="tabs">
+                        <button class="tab active" data-tab="recommended">ผลการคำนวณ</button>
+                        <button class="tab" data-tab="environmental">ผลด้านสิ่งแวดล้อม</button>
+                    </div>
+                    <button class="btn-export">📄 Export</button>
+                </div>
+
+                <div id="recommendedTab" class="tab-content active">
+                    <div class="summary-section">
+                        <p class="section-label">Recommended System</p>
+                        
+                        <div class="size-cards">
+                            <div class="size-card">
+                                <h4>Solar Size</h4>
+                                <p class="size-value"><span id="solarSize">--</span> kWp</p>
+                            </div>
+                            <div class="size-card">
+                                <h4>Battery Size</h4>
+                                <p class="size-value"><span id="batterySize">--</span> kWh</p>
+                            </div>
+                        </div>
+
+                        <div class="package-card">
+                            <h4>Package</h4>
+                            <p class="package-name" id="packageName">--</p>
+                        </div>
+
+                        <div class="energy-usage">
+                            <p class="section-label">Energy Usage</p>
+                            <div class="usage-row">
+                                <span>พลังงานตลอดวัน / Day kWh</span>
+                                <span id="dayUsage">-- kWh</span>
+                            </div>
+                            <div class="usage-row">
+                                <span>พลังงานตลอดคืน / Night kWh</span>
+                                <span id="nightUsage">-- kWh</span>
+                            </div>
+                            
+                            <p class="section-label" style="margin-top: 20px;">System Performance</p>
+                            <div class="usage-row">
+                                <span>Net Charge Energy/วัน</span>
+                                <span id="netCharge">-- kWh</span>
+                            </div>
+                            <div class="usage-row">
+                                <span>System Charge Power (EC 10.0 = 10 kW)</span>
+                                <span id="systemCharge">-- kWh</span>
+                            </div>
+                            <div class="usage-row">
+                                <span>เวลาเต็มแบตเตอรี่</span>
+                                <span id="chargeTime">-- kWh</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="environmentalTab" class="tab-content">
+                    <div class="summary-section">
+                        <p class="section-label">Environmental Impact</p>
+                        
+                        <div class="impact-grid">
+                            <div class="impact-card">
+                                <div class="impact-icon">📄</div>
+                                <p class="impact-label">ประหยัดค่าไฟ</p>
+                                <p class="impact-value"><span id="savingsCost">60,210</span> บาท/ปี</p>
+                            </div>
+                            <div class="impact-card">
+                                <div class="impact-icon">⚡</div>
+                                <p class="impact-label">ไฟฟ้าที่ผลิตได้</p>
+                                <p class="impact-value"><span id="energyProduced">15,518</span> kWh/ปี</p>
+                            </div>
+                        </div>
+                        
+                        <div class="impact-grid-3">
+                            <div class="impact-card">
+                                <div class="impact-icon">�</div>
+                                <p class="impact-label">ลดการปล่อย Co2</p>
+                                <p class="impact-value"><span id="co2Reduction">60,210</span> บาท/ปี</p>
+                            </div>
+                            <div class="impact-card">
+                                <div class="impact-icon">🌳</div>
+                                <p class="impact-label">ลดการใช้น้ำมันเชื้อเพลิง</p>
+                                <p class="impact-value"><span id="fuelReduction">776</span> ลิตร/ปี</p>
+                            </div>
+                            <div class="impact-card">
+                                <div class="impact-icon">🌱</div>
+                                <p class="impact-label">เทียบเท่าการปลูกต้นไม้</p>
+                                <p class="impact-value"><span id="treesEquivalent">310</span> ต้น/ปี</p>
+                            </div>
+                        </div>
+
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device Selection Modal -->
+        <div id="deviceModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>เพิ่มประเภทอุปกรณ์</h3>
+                    <button class="modal-close" onclick="closeDeviceModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-subtitle">เลือกประเภทอุปกรณ์ที่ต้องการเพิ่ม</p>
+                    <div class="device-options">
+                        <div class="device-row">
+                            <button class="device-tag" data-device="airConditioner" onclick="addDeviceType('airConditioner')">
+                                แอร์
+                            </button>
+                            <button class="device-tag" data-device="refrigerator" onclick="addDeviceType('refrigerator')">
+                                ตู้เย็น
+                            </button>
+                            <button class="device-tag" data-device="waterHeater" onclick="addDeviceType('waterHeater')">
+                                เครื่องทำน้ำอุ่น
+                            </button>
+                            <button class="device-tag" data-device="evCharger" onclick="addDeviceType('evCharger')">
+                                ชาร์จรถ EV
+                            </button>
+                        </div>
+                        <div class="device-row">
+                            <button class="device-tag" data-device="washingMachine" onclick="addDeviceType('washingMachine')">
+                                เครื่องซักผ้า
+                            </button>
+                            <button class="device-tag" data-device="other" onclick="addDeviceType('other')">
+                                อื่นๆ
+                            </button>
+                            <button class="device-tag" data-device="waterPump" onclick="addDeviceType('waterPump')">
+                                ปั๊มน้ำ
+                            </button>
+                            <button class="device-tag" data-device="tv" onclick="addDeviceType('tv')">
+                                ทีวี
+                            </button>
+                        </div>
+                        <div class="device-row">
+                            <button class="device-tag" data-device="fan" onclick="addDeviceType('fan')">
+                                พัดลมเพดาน
+                            </button>
+                            <button class="device-tag" data-device="light" onclick="addDeviceType('light')">
+                                หลอดไฟ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
